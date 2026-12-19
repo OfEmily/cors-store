@@ -18,6 +18,7 @@ entity sellers {
 
 entity products {
     * id: uuid
+    * seller_id: uuid
     ---
     * created_at : timestamp
     * price : int
