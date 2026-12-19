@@ -9,7 +9,7 @@
 ``` plantuml
 @startuml
 entity sellers {
-    * id: uud
+    * id: uuid
     ---
     * rating : int
     * name : text 
@@ -17,9 +17,9 @@ entity sellers {
 }
 
 entity products {
-    * id: uud
+    * id: uuid
     ---
-    * created_at : timstamp
+    * created_at : timestamp
     * price : int
     * category_id : text 
     * name : text
@@ -28,4 +28,26 @@ entity products {
 sellers ||--o{ products
 
 @enduml
+```
+
+Docker-образ (Docker image) — это неизменяемый шаблон для создания контейнеров, в котором упаковано всё нужное для запуска приложения: код, среда выполнения, библиотеки, переменные окружения и конфиги. Исходная программа! 
+
+Контейнер Docker — это изолированный, запускаемый экземпляр приложения, упакованный вместе с его кодом, библиотеками, средой выполнения и системными настройками. Это запущенная копия! 
+
+Образ (Image) vs Контейнер. Образ — это неизменяемый шаблон (собирается по инструкциям из Dockerfile), а контейнер — живой запуск этого образа с добавленным слоем для чтения и записи. Из одного образа можно поднять сколько угодно одинаковых контейнеров.
+
+``` sql
+create table sellers (
+	id uuid primary key,
+	name text not null, 
+	rating int not null
+); 
+
+create table products (
+	id uuid primary key,
+	created_id timestamp not null, 
+	price int not null,
+	category_id text not null,
+	name text not null
+);
 ```
