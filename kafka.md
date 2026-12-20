@@ -43,7 +43,7 @@ event_type: product_created
 ``` json
 {
  "seller_name": "Золотое яблоко",
- "created_id": "2026-12-19 14:18:40.484",
+ "created_at": "2026-12-19 14:18:40.484",
  "price": 500,
  "category_id":"hair_care",
  "name":"спрей для волос"
