@@ -30,8 +30,11 @@ POST /api/v1/catalog
 "name": "спрей для волос",
 "seller_name": "Золотое яблоко",
 "category_id": "hair care",
-"sort": "price" 
+"sort": "price",
+"sort_directiion": "desc",
 "limit": 10,
 "ofset": 4,
 ```
-"sort": "price"  - в "sort" подставляем любую сортировку из существующих (price, rating, created_at). Если сортировка не указана, по умолчанию выбиратеся created_at. 
+"sort": "price"  - в "sort" подставляем любую сортировку из существующих (price, rating, created_at). Если сортировка не указана, по умолчанию выбиратеся created_at.
+
+"sort_directiion": "desc" - это поле позволяет сортировать "sort" по убыванию . По умолчанию сортировка установлена по возрастанию (ask).
