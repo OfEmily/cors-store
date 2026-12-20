@@ -16,7 +16,7 @@ create table sellers (
 create table products (
 	id uuid primary key,
 	seller_id uuid references sellers(id),
-	created_id timestamp not null, 
+	created_at timestamp not null, 
 	price int not null,
 	category_id text not null,
 	name text not null
