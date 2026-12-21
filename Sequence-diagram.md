@@ -7,7 +7,7 @@
 ``` plantuml
 @startuml
 actor administrator as a
-participant writer as w
+participant selleradmin as w
 database postgres as pg
 
 a-> w:  1. POST /api/v1/sellers
@@ -17,12 +17,12 @@ w --> a: 4. OK
 @enduml
 ```
 
-## Диаграмма добавления продукта в сервис writer
+## Диаграмма добавления продукта в сервис selleradmin
 
 ``` plantuml
 @startuml
 actor seller as s
-participant writer as w
+participant selleradmin as w
 database postgres as pg
 queue kafka as k      
 
@@ -35,11 +35,11 @@ w --> s: 5. Ok
 @enduml
 ```
 
-## Диаграмма добавления сервисом reader информацию в БД
+## Диаграмма добавления сервисом catalogue информацию в БД
 
 ``` plantuml
 @startuml
-participant reader as r
+participant catalogue as r
 queue kafka as k
 database postgres as pg
 
@@ -53,12 +53,12 @@ pg --> r: 6. Ok
 @enduml
 ```
 
-## Диаграмма чтения товара с фильтрацией сервисом reader 
+## Диаграмма чтения товара с фильтрацией сервисом catalogue 
 
 ``` plantuml
 @startuml
 actor user as u
-participant reader as r
+participant catalogue as r
 database postgres as pg
 
 u -> r: 1. POST /api/v1/catalog

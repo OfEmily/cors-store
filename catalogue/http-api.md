@@ -1,4 +1,4 @@
-# API reader
+# API catalogue
 
 По умолчанию сортировка по created_at DESC
 
