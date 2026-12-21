@@ -39,3 +39,177 @@ insert into products (
     'Золотое яблоко'
 ) 
 ```
+
+## Исследование индексов
+
+Основной скрипт, который вставит в таблицу данные. Названия товаров будут часто повторяться, поэтому селективность sql-запроса c фильтром по имени товара будет низкой.
+
+``` sql
+DO $$
+DECLARE
+    -- Количество строк для генерации (менять руками)
+    rows_count INTEGER := 1000000;
+
+    -- 20 продавцов
+    sellers TEXT[] := ARRAY[
+        'Золотое яблоко',
+        'Подружка',
+        'Лэтуаль',
+        'Рив Гош',
+        'Иль де Ботэ',
+        'Магнит Косметик',
+        'Улыбка радуги',
+        'Лента',
+        'Ашан',
+        'Перекрёсток',
+        'Wildberries',
+        'Ozon',
+        'Яндекс Маркет',
+        'Ламода',
+        'Beauty Store',
+        'Cosmo Shop',
+        'Beauty Market',
+        'Косметичка',
+        'Мир косметики',
+        'Эстель'
+    ];
+
+    -- 10 категорий
+    categories TEXT[] := ARRAY[
+        'hair_care',
+        'facial_care',
+        'body_care',
+        'perfumery',
+        'makeup',
+        'nail_care',
+        'oral_care',
+        'sun_care',
+        'men_care',
+        'accessories'
+    ];
+
+    -- Названия товаров
+    product_names TEXT[] := ARRAY[
+        'спрей для волос',
+        'спрей от выпадения волос',
+        'крем от морщин',
+        'крем от прыщей',
+        'солнцезащитный крем',
+        'солнцезащитный крем для тела',
+        'крем для ног',
+        'мужские духи',
+        'женские духи',
+        'шампунь',
+        'бальзам для волос',
+        'маска для лица',
+        'лосьон для тела',
+        'тональный крем',
+        'лак для ногтей',
+        'зубная паста',
+        'средство для умывания',
+        'крем для рук',
+        'дезодорант',
+        'набор косметики'
+    ];
+
+BEGIN
+    INSERT INTO products (
+        id,
+        created_at,
+        category_id,
+        name,
+        seller_rating,
+        seller_name
+    )
+    SELECT
+        gen_random_uuid(),
+
+        -- Случайная дата за последние 365 дней
+        NOW() - (RANDOM() * INTERVAL '365 days'),
+
+        -- Случайная категория
+        categories[1 + FLOOR(RANDOM() * ARRAY_LENGTH(categories, 1))::INTEGER],
+
+        -- Случайное название товара
+        product_names[1 + FLOOR(RANDOM() * ARRAY_LENGTH(product_names, 1))::INTEGER],
+
+        -- Случайный рейтинг от 1 до 5
+        1 + FLOOR(RANDOM() * 5)::INTEGER,
+
+        -- Случайный продавец
+        sellers[1 + FLOOR(RANDOM() * ARRAY_LENGTH(sellers, 1))::INTEGER]
+
+    FROM GENERATE_SERIES(1, rows_count);
+
+END $$;
+```
+
+Дополнительный скрипт, который добавит в таблицу несколько товаров с уникальными названиями. Запрос с фильтрацией по таким товарам будет иметь высокую селективность.
+
+``` sql
+INSERT INTO products (
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_rating,
+    seller_name
+)
+VALUES
+(
+    gen_random_uuid(),
+    NOW(),
+    'hair_care',
+    'Уникальный восстанавливающий эликсир Keratin X900',
+    5,
+    'Золотое яблоко'
+),
+(
+    gen_random_uuid(),
+    NOW(),
+    'facial_care',
+    'Эксклюзивная сыворотка против пигментации Lumiere Z731',
+    4,
+    'Подружка'
+),
+(
+    gen_random_uuid(),
+    NOW(),
+    'body_care',
+    'Редкий увлажняющий бальзам Arctic Bloom Q582',
+    5,
+    'Лэтуаль'
+),
+(
+    gen_random_uuid(),
+    NOW(),
+    'perfumery',
+    'Авторский парфюм Midnight Velvet P419',
+    3,
+    'Рив Гош'
+),
+(
+    gen_random_uuid(),
+    NOW(),
+    'sun_care',
+    'Защитный крем Solar Shield Ultra M267',
+    5,
+    'Иль де Ботэ'
+);
+```
+
+Запросить план выполнения и фактическое время выполнения запроса.
+
+``` sql
+explain analyze
+select * from products
+where name = 'спрей для волос'
+```
+
+Запросить только план запроса, основанный на статистике postgres.
+
+``` sql
+explain
+select * from products
+where name = 'спрей для волос'
+```
