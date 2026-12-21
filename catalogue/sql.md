@@ -213,3 +213,27 @@ explain
 select * from products
 where name = 'спрей для волос'
 ```
+
+Создадим индекс на колонку name
+
+``` sql
+-- создать индекс
+create index products_name_idx on products (name);
+
+-- удалить индекс
+drop index products_name_idx;
+```
+
+Выполним запросы для тестирования индекса
+
+``` sql
+-- запрос с низкой селективностью
+explain
+select * from products
+where name = 'крем для ног'
+
+-- запрос с высокой селективностью
+explain
+select * from products
+where name = 'Защитный крем Solar Shield Ultra M267'
+```
