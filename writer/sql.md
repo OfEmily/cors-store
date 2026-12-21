@@ -51,7 +51,7 @@ insert into products (
 	seller_id, 
 	name,
 	category_id,
-	created_id,
+	created_at,
 	price
 ) values (
 	gen_random_uuid(),
