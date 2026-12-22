@@ -237,3 +237,5 @@ explain
 select * from products
 where name = 'Защитный крем Solar Shield Ultra M267'
 ```
+
+## Покрытие индексами запросов API 
