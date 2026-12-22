@@ -7,7 +7,8 @@ create table products (
 	category_id text not null,
 	name text not null,
 	seller_rating int not null, 
-	seller_name text not null
+	seller_name text not null,
+    price int not null
 )
 ```
 
@@ -47,7 +48,7 @@ insert into products (
 ``` sql
 DO $$
 DECLARE
-    -- Количество строк для генерации (менять руками)
+    -- Количество строк для генерации
     rows_count INTEGER := 1000000;
 
     -- 20 продавцов
@@ -119,7 +120,8 @@ BEGIN
         category_id,
         name,
         seller_rating,
-        seller_name
+        seller_name,
+        price
     )
     SELECT
         gen_random_uuid(),
@@ -137,7 +139,10 @@ BEGIN
         1 + FLOOR(RANDOM() * 5)::INTEGER,
 
         -- Случайный продавец
-        sellers[1 + FLOOR(RANDOM() * ARRAY_LENGTH(sellers, 1))::INTEGER]
+        sellers[1 + FLOOR(RANDOM() * ARRAY_LENGTH(sellers, 1))::INTEGER],
+
+        -- Случайная цена от 200 до 90 000 рублей
+        200 + FLOOR(RANDOM() * 89801)::INTEGER
 
     FROM GENERATE_SERIES(1, rows_count);
 
@@ -153,7 +158,8 @@ INSERT INTO products (
     category_id,
     name,
     seller_rating,
-    seller_name
+    seller_name,
+    price
 )
 VALUES
 (
@@ -162,7 +168,8 @@ VALUES
     'hair_care',
     'Уникальный восстанавливающий эликсир Keratin X900',
     5,
-    'Золотое яблоко'
+    'Золотое яблоко',
+    500
 ),
 (
     gen_random_uuid(),
@@ -170,7 +177,8 @@ VALUES
     'facial_care',
     'Эксклюзивная сыворотка против пигментации Lumiere Z731',
     4,
-    'Подружка'
+    'Подружка',
+    800
 ),
 (
     gen_random_uuid(),
@@ -178,7 +186,8 @@ VALUES
     'body_care',
     'Редкий увлажняющий бальзам Arctic Bloom Q582',
     5,
-    'Лэтуаль'
+    'Лэтуаль',
+    900
 ),
 (
     gen_random_uuid(),
@@ -186,7 +195,8 @@ VALUES
     'perfumery',
     'Авторский парфюм Midnight Velvet P419',
     3,
-    'Рив Гош'
+    'Рив Гош',
+    1000
 ),
 (
     gen_random_uuid(),
@@ -194,7 +204,8 @@ VALUES
     'sun_care',
     'Защитный крем Solar Shield Ultra M267',
     5,
-    'Иль де Ботэ'
+    'Иль де Ботэ',
+    600
 );
 ```
 
@@ -447,3 +458,55 @@ limit 10
 create index products_name_seller_name_seller_rating_idx on products (name, seller_name, seller_rating);
 ```
 
+### Оптимизация пагинация - сортировка по цене
+
+Тело запроса примет вид
+
+``` sh
+# первый запрос
+{
+    "name": "женские духи",
+    "seller_name":"Лэтуаль",
+    "limit": 10,
+    "sort": "price",
+    "offset": 0,
+}
+
+# первая страница ответ
+{
+    "limit": 10,
+    "offset": 0, 
+    "products": [
+        {
+            "id": "5ce8c464-8463-472e-a8a3-a56430c25087", 
+            "created_at": "2026-12-20 17:00:21.923",
+            "category_id": "hair care",
+            "name": "женские духи",
+            "price": 500, 
+            "seller_name": "Лэтуаль",
+        }
+    ]
+}
+```
+sql запрос будет иметь вид
+
+``` sql
+select
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_name,
+    seller_rating
+from products
+where seller_name = 'Лэтуаль'
+    and name = 'женские духи'
+order by price desc 
+limit 10
+```
+Покроем данный запрос индексом 
+
+``` sql 
+-- Составной индекс (покрывает более, чем одно поле)
+create index products_name_seller_name_price_idx on products (name, seller_name, price);
+```
