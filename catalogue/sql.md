@@ -332,6 +332,65 @@ offset 0
 create index products_category_id_created_at_idx on products (category_id, created_at);
 ```
 
+### Оптимизация пагинации - пагинация по курсору
 
+Тело запроса примет вид
 
+``` sh
+# первый запрос
+{
+    "category_id": "hair_care",
+    "seller_name":"Лэтуаль",
+    "limit": 10,
+    "cursor": "9999-12-12 00:00:00.000@ffffffff-ffff-ffff-ffff-ffffffffffff",
+}
+
+# первая страница ответ
+{
+    "limit": 10,
+    "cursor": "2026-12-20 17:00:21.923@5ce8c464-8463-472e-a8a3-a56430c25087", 
+    "products": [
+        {
+            "id": "5ce8c464-8463-472e-a8a3-a56430c25087", 
+            "created_at": "2026-12-20 17:00:21.923",
+            "category_id": "hair care",
+            "name": "спрей для волос",
+            "seller_rating": 1, 
+            "seller_name": "Золотое яблоко",
+        }
+    ]
+}
+
+# второй запрос (вторая страница)
+{
+    "category_id": "hair_care",
+    "seller_name":"Лэтуаль",
+    "limit": 10,
+    "cursor": "2026-12-20 17:00:21.923@5ce8c464-8463-472e-a8a3-a56430c25087",
+}
+```
+
+sql запрос будет иметь вид
+
+``` sql
+select
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_name,
+    seller_rating
+from products
+where category_id = 'hair_care'
+    and seller_name = 'Лэтуаль'
+    and (created_at, id) < ('2026-12-20 17:00:21.923', 'ff80869b-13e8-4918-b7f0-47688db6d677')
+order by created_at desc 
+limit 10
+```
+
+Покроем данный запрос индексом
+
+``` sql
+create index products_category_id_created_at_desc_id_desc_idx on products(category_id, created_at desc, id desc);
+```
 
