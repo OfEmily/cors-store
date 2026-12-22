@@ -394,3 +394,56 @@ limit 10
 create index products_category_id_created_at_desc_id_desc_idx on products(category_id, created_at desc, id desc);
 ```
 
+### Оптимизация пагинация - сортировка по рейтингу
+
+Тело запроса примет вид
+
+``` sh
+# первый запрос
+{
+    "name": "женские духи",
+    "seller_name":"Лэтуаль",
+    "limit": 10,
+    "sort": "rating",
+    "offset": 0,
+}
+
+# первая страница ответ
+{
+    "limit": 10,
+    "offset": 0, 
+    "products": [
+        {
+            "id": "5ce8c464-8463-472e-a8a3-a56430c25087", 
+            "created_at": "2026-12-20 17:00:21.923",
+            "category_id": "hair care",
+            "name": "женские духи",
+            "seller_rating": 1, 
+            "seller_name": "Лэтуаль",
+        }
+    ]
+}
+```
+sql запрос будет иметь вид
+
+``` sql
+select
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_name,
+    seller_rating
+from products
+where seller_name = 'Лэтуаль'
+    and name = 'женские духи'
+order by seller_rating desc 
+limit 10
+```
+Покроем данный запрос индексом 
+
+``` sql 
+-- Составной индекс (покрывает более, чем одно поле)
+create index products_name_seller_name_seller_rating_idx on products (name, seller_name, seller_rating);
+```
+
