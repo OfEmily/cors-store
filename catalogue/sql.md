@@ -270,3 +270,68 @@ offset 0
 create index products_name_created_at_idx on products (name, created_at);
 
 ```
+
+Фильтр по name и seller_name
+
+``` json
+{
+    "name": "Редкий увлажняющий бальзам Arctic Bloom Q582",
+    "seller_name":"Лэтуаль",
+    "limit": 10,
+    "offset": 0,
+}
+```
+
+``` sql
+select
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_name,
+    seller_rating
+from products
+where name = 'Редкий увлажняющий бальзам Arctic Bloom Q582' 
+    and seller_name = 'Лэтуаль'
+order by created_at desc 
+limit 10 
+offset 0 
+```
+Из анализа `explain analyze` установлено, что индекса по имени продукта достаточно для высокой скорости выполнения такого запроса. При условии. что offset равен 0.
+
+
+Фильтр по category_id и seller_name
+
+``` json
+{
+    "category_id": "hair_care",
+    "seller_name":"Лэтуаль",
+    "limit": 10,
+    "offset": 0,
+}
+```
+
+``` sql
+select
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_name,
+    seller_rating
+from products
+where category_id = 'hair_care'
+    and seller_name = 'Лэтуаль'
+order by created_at desc 
+limit 10 
+offset 0 
+```
+
+``` sql 
+-- Составной индекс (покрывает более, чем одно поле)
+create index products_category_id_created_at_idx on products (category_id, created_at);
+```
+
+
+
+
