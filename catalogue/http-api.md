@@ -14,7 +14,7 @@ POST /api/v1/catalog
     "seller_name": "Золотое яблоко",
     "category_id": "hair care",
     "limit": 10,
-    "ofset": 4,
+    "offset": 4,
 }
 ```
 
@@ -24,7 +24,7 @@ POST /api/v1/catalog
 {
     "seller_name": "Золотое яблоко",
     "limit": 10,
-    "ofset": 4,
+    "offset": 4,
 }
 ```
 
@@ -38,7 +38,7 @@ POST /api/v1/catalog
     "sort": "price",
     "sort_directiion": "desc",
     "limit": 10,
-    "ofset": 4,
+    "offset": 4,
 }
 ```
 "sort": "price"  - в "sort" подставляем любую сортировку из существующих (price, rating, created_at). Если сортировка не указана, по умолчанию выбиратеся created_at.
@@ -50,7 +50,7 @@ POST /api/v1/catalog
 ```json
 {
     "limit": 10,
-    "ofset": 4, 
+    "offset": 4, 
     "products": [
         {
             "id": "5ce8c464-8463-472e-a8a3-a56430c25087", 

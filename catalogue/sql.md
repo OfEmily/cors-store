@@ -238,4 +238,35 @@ select * from products
 where name = 'Защитный крем Solar Shield Ultra M267'
 ```
 
-## Покрытие индексами запросов API 
+## Покрытие индексами запросов API
+
+Фильтр по name
+
+``` json
+{
+    "name": "Защитный крем Solar Shield Ultra M267",
+    "limit": 10,
+    "offset": 0,
+}
+```
+
+``` sql
+select
+    id,
+    created_at,
+    category_id,
+    name,
+    seller_name,
+    seller_rating
+from products
+where name = 'Защитный крем Solar Shield Ultra M267'
+order by created_at desc 
+limit 10 
+offset 0 
+```
+
+``` sql 
+-- Составной индекс (покрывает более, чем одно поле)
+create index products_name_created_at_idx on products (name, created_at);
+
+```
